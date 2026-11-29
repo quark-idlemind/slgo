@@ -154,8 +154,8 @@ func manFileNames() ([]string, error) {
 
 var manCommands = map[string]*command{
 	"man": {
-		params:   "[NAME]",
-		flags:    func() any { return new(helpOnly) },
+		params:   "[-b] [NAME]",
+		flags:    func() any { return new(manOptions) },
 		brief:    "the long description of one command; no name lists the ones that have one",
 		keywords: "manual documentation page long description explain command details",
 		man:      "man",
@@ -163,9 +163,14 @@ var manCommands = map[string]*command{
 	},
 }
 
+type manOptions struct {
+	Brief bool `getopt:"--brief -b  only the headings, the first sentence of each paragraph, and the examples"`
+	Help  bool `getopt:"--help -h  show what this command takes"`
+}
+
 // cmdMan prints one command's long description.
 func cmdMan(ctx context.Context, sh *Shell, out io.Writer, args []string) error {
-	var o helpOnly
+	var o manOptions
 	args, done, err := subOptions("man", &o, out, args)
 	if err != nil || done {
 		return err
@@ -204,6 +209,9 @@ func cmdMan(ctx context.Context, sh *Shell, out io.Writer, args []string) error 
 	_, text, err := manOpen(c.man)
 	if err != nil {
 		return err
+	}
+	if o.Brief {
+		text = manBrief(text)
 	}
 	fmt.Fprintln(&body)
 	body.WriteString(md.RenderWidth(text, width))

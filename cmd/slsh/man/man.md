@@ -6,10 +6,22 @@ It displays the name, a one-line brief and the usage line, then the page:
 what the command does, what the arguments mean, and the traps that
 `--help` has no room for.  A command with flags lists them on its page
 too, under Options, a paragraph each rather than the column
-`place --help` prints.  A command whose only flag is `--help` -- this
-one -- has no such section, and then the flags are only the column.
+`place --help` prints.  A command whose only flag is `--help` has no
+such section, and then the flags are only the column.
 
 The only argument is a command name.  One at a time.
+
+## Options
+
+**-b, --brief**
+
+Print the page cut down: every heading, the first sentence of every
+paragraph and list item, and every example and table whole.  It is
+meant for a program driving slsh, which reads every word it is given
+and pays for each; a page leads each paragraph with what is so and
+follows it with why, and the brief keeps the first.  It is worked out
+from the page, so it never says something the page does not, and it
+is about half as long.
 
 ## The listing
 
@@ -65,6 +77,7 @@ display back up to it.
 ## Examples
 
     man place
+    man --brief place
     man
     man wear > wear.txt
 

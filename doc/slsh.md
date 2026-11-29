@@ -204,6 +204,51 @@ here.  That generator exists because the message template is somebody
 else's file in somebody else's format; these are ours, in no format at
 all, and a generated file is one more thing to keep in step.
 
+### The brief form, for an agent
+
+`man --brief` is a page cut down for a model driving slsh, which reads
+every word it is given and pays for each.  It keeps every heading, the
+first sentence of every paragraph and list item, and every example and
+table whole.  A page leads a paragraph with its claim and follows it
+with the reasoning, so the first sentence is usually the part an agent
+needs.
+
+It is worked out from the page rather than written beside it.  A second
+set of pages, written by hand, would go stale the first time a command
+changed and only its page was edited; this one cannot say anything the
+page does not.
+
+Measured on 2026-11-06, across the 98 names `man` lists: the full pages
+come to 369 KB, the brief ones to 208 KB (56%), and every `--help`
+together to 21 KB.  The largest, `landmark`, goes from 12.7 KB to 6.6 KB.
+
+Whether the cut loses what an agent needs was measured too.  A model
+(Opus) read the full pages and wrote twelve requests a person might make
+of an agent, each with an answer key quoting the page; Sonnet answered
+each one three times under three conditions, always with `help all` and
+the relevant commands' `--help`, and then with nothing more, with
+`man --brief`, or with the full `man`.  Opus graded every answer against
+the key, without being told the condition, 0 to 2.  Two requests were
+answered perfectly under every condition and two turned out to be
+faulty (one ambiguous about where the avatar stood, one whose key was
+the writer's reasoning and not the page's), which leaves eight:
+
+| given | score, of 48 | input tokens, average |
+| --- | --- | --- |
+| `--help` only | 27 | 4,552 |
+| `--help` and `man --brief` | 40 | 6,090 |
+| `--help` and `man` | 41 | 7,430 |
+
+The averages are over all twelve, and include `help all`, about 2,600
+tokens of every prompt.  Most of the difference is in three requests: a
+payment over the profile's default limit, going to a landmark (whose
+bare form only reads it), and fetching another avatar with a lure.
+Without the page the agent missed each of those at least half the time;
+with either form it seldom did.  This is one small sample, written and
+graded by models, and says the brief keeps most of what the page adds
+for about half its cost; it does not say which sentences an agent never
+needs.
+
 ## The how command
 
 `how` shows a small model a handful of commands the index found, and
