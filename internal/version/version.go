@@ -11,6 +11,10 @@
 //
 //	-ldflags "-X github.com/quark-idlemind/slgo/internal/version.name=v0.6.1
 //	          -X github.com/quark-idlemind/slgo/internal/version.commitDate=2026-09-23 ..."
+//
+// The branch is the one piece the toolchain does not record, so only a
+// link-time value can say it; the Makefile sets it, and the build time
+// of a modified tree.
 package version
 
 import (
@@ -29,12 +33,14 @@ var (
 	commitHash = "" // the commit, abbreviated
 	treeState  = "" // "modified" when the tree had edits in it
 	buildTime  = "" // when a modified tree was built, since its commit does not say
+	branch     = "" // the branch checked out, as git rev-parse --abbrev-ref HEAD says it
 )
 
 // String is the line a program prints for --version:
 //
 //	slsh v0.6.1 (2026-09-23) 5947e3f
 //	slsh development build after v0.6.1 (2026-09-24) 8c21d0a modified
+//	slsh development build after v0.6.1 (2026-09-24) 8c21d0a on mesh-upload
 func String(program string) string {
 	var main string
 	settings := map[string]string{}
@@ -84,6 +90,9 @@ func describe(program, main string, settings map[string]string) string {
 	if hash != "" {
 		b.WriteString(" " + hash)
 	}
+	if on := checkout(branch, release); on != "" {
+		b.WriteString(" " + on)
+	}
 	if state != "" {
 		b.WriteString(" " + state)
 		if buildTime != "" {
@@ -91,6 +100,23 @@ func describe(program, main string, settings map[string]string) string {
 		}
 	}
 	return b.String()
+}
+
+// checkout says where a build was made when that was not main, which is
+// the case worth noticing in a binary installed and then used.  A branch
+// nobody set says nothing.  A detached HEAD is said too, unless the build
+// is a release, which is checked out at its tag.
+func checkout(branch, release string) string {
+	switch branch {
+	case "", "main", "master":
+		return ""
+	case "HEAD":
+		if !strings.HasPrefix(release, "development build") {
+			return ""
+		}
+		return "detached"
+	}
+	return "on " + branch
 }
 
 // pseudo is the form Go gives a commit that is not a release: the next

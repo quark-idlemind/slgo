@@ -1050,7 +1050,10 @@ the commit and whether the tree had edits in it.  Every command here
 takes it -- `slgod -version` and the rest, which read their flags the
 Go way, take either spelling.  It is read from what the Go toolchain
 records in a binary built inside a git checkout, so a plain
-`go install ./cmd/...` is all it takes.
+`go install ./cmd/...` is all it takes.  The toolchain records no
+branch, so a build made with `make install` adds the one it was made
+from when that is not main (`on mesh-upload`, or `detached`), and when a
+tree with edits in it was built.
 
 Commands are the outer mode, because that is what the keyboard is
 mostly for: chat arrives whatever mode is in force, and cd and ls are

@@ -68,6 +68,9 @@
 greeted.json
 greeted.json.new
 
+# Where the Makefile builds every command.
+/bin/
+
 # On Windows every binary is NAME.exe, wherever it was built, which no
 # name above matches.
 *.exe
