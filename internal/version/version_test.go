@@ -50,3 +50,27 @@ func TestWhatIsSetAtLinkTimeWins(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+// TestABuildOffMainSaysWhichBranch: Go records no branch, so the Makefile
+// sets it, and main is not worth a word.
+func TestABuildOffMainSaysWhichBranch(t *testing.T) {
+	defer func(b string) { branch = b }(branch)
+	settings := map[string]string{
+		"vcs.revision": "8c21d0a4b3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8",
+		"vcs.time":     "2026-09-24T10:15:00Z",
+		"vcs.modified": "true",
+	}
+	dev := "v0.6.2-0.20260924101500-8c21d0a4b3e2+dirty"
+	for _, c := range []struct{ branch, main, want string }{
+		{"mesh-upload", dev, "slsh development build after v0.6.1 (2026-09-24) 8c21d0a on mesh-upload modified"},
+		{"main", dev, "slsh development build after v0.6.1 (2026-09-24) 8c21d0a modified"},
+		{"", dev, "slsh development build after v0.6.1 (2026-09-24) 8c21d0a modified"},
+		{"HEAD", dev, "slsh development build after v0.6.1 (2026-09-24) 8c21d0a detached modified"},
+		{"HEAD", "v0.6.1", "slsh v0.6.1 (2026-09-24) 8c21d0a modified"},
+	} {
+		branch = c.branch
+		if got := describe("slsh", c.main, settings); got != c.want {
+			t.Errorf("on %q from %q got %q, want %q", c.branch, c.main, got, c.want)
+		}
+	}
+}

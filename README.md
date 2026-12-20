@@ -21,7 +21,8 @@ $ cd slgo
 ```
 
 `go install` puts programs in `~/go/bin` unless you've told it
-otherwise, so make sure that's on your `PATH`.
+otherwise, so make sure that's on your `PATH`. `make install` installs
+every command at once, and `make slsh/install` one of them.
 
 ## Logging in with slsh
 
