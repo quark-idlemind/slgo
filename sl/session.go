@@ -150,6 +150,9 @@ type Session struct {
 	// and a session that did not ask is not sent it.
 	userInfoWatch int
 
+	// estateWatch is the same for EstateCovenantReply; see estateinfo.go.
+	estateWatch int
+
 	// soundWatch is the same for the four sound messages (sounds.go),
 	// and heard, heardSeq and loops are what they said: the log of
 	// every sound heard, the number of the last, and the loops in force
@@ -246,6 +249,10 @@ type Session struct {
 
 	// userInfoFns are who is waiting for a UserInfoReply; see userinfo.go.
 	userInfoFns []func(msg.UUID, *UserInfo)
+
+	// estateFns are who is waiting for an EstateCovenantReply; see
+	// estateinfo.go.
+	estateFns map[chan *Estate]bool
 
 	// moneySeq numbers the grid's answers about L$, moneyLog is the last
 	// few of them, and payWaits the payments waiting for theirs, oldest
@@ -812,6 +819,9 @@ func (w *Session) handle(raw *client.Message, v msg.Message) {
 
 	case *msg.UserInfoReply:
 		w.userInfoReply(t.AgentData.AgentID, userInfoFrom(t))
+
+	case *msg.EstateCovenantReply:
+		w.estateReply(t)
 
 	case *msg.ParcelDwellReply:
 		w.dwellReply(t.Data.LocalID, t.Data.ParcelID, t.Data.Dwell)

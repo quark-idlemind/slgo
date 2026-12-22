@@ -94,7 +94,7 @@ a crossing there is nothing for two seconds, and then one report.
     simstats -a
     simstats -g dilation fps spare-ms
 
-See also: `look` for what the region said about itself when the
+See also: `region` for the region's status on one page, `look` for what the region said about itself when the
 avatar arrived, its object capacity among it, `status` for this
 session's own circuit rather than the simulator, and `who` for the
 avatars counted here.

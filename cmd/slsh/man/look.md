@@ -65,7 +65,8 @@ holding now rather than as a census.
 
     look
 
-See also: `where`, `who`, `objects`, `simstats` for how the region is
+See also: `region` for the region's status and uptime, `where`, `who`,
+`objects`, `simstats` for how the region is
 running, `regions` for the same question asked about somewhere else on
 the grid, `caps` and `features` for what this simulator offers a
 client, and `lsl` for the language it implements.
