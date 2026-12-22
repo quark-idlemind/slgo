@@ -177,3 +177,48 @@ arrives unasked, and whether `MaxAgents32` ever differs from
   product).  It waits 3 s for the answer, against the 115 ms measured,
   and when the region does not answer in that time it says so on a
   `details` line and prints everything else.
+
+## The estate by name (EstateCovenantReply)
+
+`RegionInfo` gives the estate's number.  Its name comes in
+`EstateCovenantReply` (Low 204), which a region sends when asked with
+`EstateCovenantRequest` (Low 203), with the estate's owner, the covenant
+notecard's asset id and when the covenant was set.  `Session.Estate`
+(`sl/estateinfo.go`) asks, borrowing the reply for as long as it waits.
+Measured on 2026-12-22 with an ordinary avatar on Linden mainland: it
+answered, the name was the one `llGetEnv("estate_name")` gave a script
+there, and the owner was the null key.
+
+## How long a region has been up
+
+No message says.  Measured on 2026-12-22, by running a script that
+printed what `llGetEnv`, `llGetSimStats` and `llGetRegionFlags` say, and
+looking for each value in what a viewer is sent in the same region.
+
+Everything else the script printed is there: the name and square, the
+product and rating (`RegionHandshake`), the server version
+(`AgentMovementComplete`), the simulator's host name (`HostName` in
+`SimulatorFeatures`), the estate (above), the agent limit
+(`RegionInfo`), and the frame statistics, agent count and flags
+(`SimStats`).  `region` prints them from there.
+
+`region_start_time` is not:
+
+- `SimulatorViewerTimeMessage` has a `UsecSinceStart`, and it is not
+  what it is called.  Five of them, ten seconds apart, each held the
+  unix time in microseconds, where a script in the same region gave a
+  start time that was nothing like it.
+- Its `SunPhase` is the same clock again: the unix time modulo
+  `SecPerDay`, less a constant quarter turn, at both ends of those
+  forty seconds.
+- No other field in the message template is a time that could be the
+  region's.  That is from reading the template, as is the next.
+- The viewer shows no uptime, and the capabilities it asks for include
+  none that is about it.
+
+A script can ask, so `region uptime` runs one: a line of LSL in a worn
+auto object that says `region_start_time` and `llGetUnixTime`, both by
+the simulator's clock.  `region` on its own runs nothing, since a
+command that only looks should not compile a script in something the
+avatar wears.  The start is not kept between commands: a region that
+restarts in between would be reported up since before it.

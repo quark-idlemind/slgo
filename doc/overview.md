@@ -1092,7 +1092,9 @@ asked for.
 
 The simulator describes itself with `caps`, `features` and `lsl`, and
 `simstats` says how it is running -- time dilation, frame rate, script
-time -- now and averaged over the last minute.
+time -- now and averaged over the last minute. `region` puts the
+region's estate, server version, load, limits and rules on one page,
+and `region uptime` runs a script to say how long it has been up.
 Talking is `chat`, `say`, `im`, `talk`, `friends`, `lookup`, `offer`,
 `give` and `profile`. Anything that wants an answer -- a teleport
 offer, a script's dialog, a friendship, an inventory offer, a

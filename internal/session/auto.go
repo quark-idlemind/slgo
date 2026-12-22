@@ -159,6 +159,15 @@ func UseAutoAnywhere(ctx context.Context, o Options, n int) (*Auto, error) {
 	return a, nil
 }
 
+// UseAutoHere finds somewhere to run n objects' worth of work on the
+// avatar s already is, for a program that has a session and wants to
+// know something about where that avatar stands.  It waits up to wait
+// for the objects, and as long as it takes when that is zero.  The
+// session stays the caller's, whatever happens.
+func UseAutoHere(ctx context.Context, s *sl.Session, n int, wait time.Duration) (*Auto, error) {
+	return useAutoOn(ctx, Options{Agent: s.Info().Name, Wait: wait}, s, max(n, 1))
+}
+
 // useAutoOn is the choosing, on a session already open.
 func useAutoOn(ctx context.Context, o Options, s *sl.Session, n int) (*Auto, error) {
 	g, ok := s.Backend().(granter)
