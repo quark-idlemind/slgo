@@ -165,6 +165,7 @@ var askQuestions = []askQuestion{
 	{"do I set my home landmark", "landmark", 3},
 
 	{"do I see who is near me", "who", 3},
+	{"do I see the name of the avatar I am", "who", 8},
 	{"do I give an object to a friend", "give", 3},
 	{"do I teleport to another region", "tp", 3},
 	{"do I get home", "tp", 3},

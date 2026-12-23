@@ -38,9 +38,10 @@ var worldCommands = map[string]*command{
 		run:      cmdWhere,
 	},
 	"who": {
+		params:   "[am i]",
 		flags:    func() any { return new(helpOnly) },
-		brief:    "who else is in the region, nearest first",
-		keywords: "nearby people avatars around near me close region list others distance",
+		brief:    "who else is in the region, nearest first, or who this avatar is",
+		keywords: "nearby people avatars around near me close region list others distance whoami my own avatar name",
 		man:      "who",
 		run:      cmdWho,
 	},
@@ -197,6 +198,15 @@ func cmdWho(ctx context.Context, sh *Shell, out io.Writer, args []string) error 
 	args, done, err := subOptions("who", &o, out, args)
 	if err != nil || done {
 		return err
+	}
+	if len(args) > 0 {
+		if !strings.EqualFold(strings.Join(args, " "), "am i") {
+			return usageError("who", `it lists who is in range, and "who am i" names this avatar`)
+		}
+		// Known since login, so it needs nothing from the region, and
+		// the last listing keeps its numbers.
+		fmt.Fprintln(out, sh.s.Info().AvatarName)
+		return nil
 	}
 	ps, err := sh.s.Nearby(ctx)
 	if err != nil {
