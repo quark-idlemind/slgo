@@ -122,6 +122,37 @@ func TestWhoSaysSoWhenTheRegionIsEmpty(t *testing.T) {
 	}
 }
 
+// TestWhoAmIIsThisAvatarsName and nothing else: no listing is made, so
+// the numbers of the last one still mean who they meant.
+func TestWhoAmIIsThisAvatarsName(t *testing.T) {
+	x := newTestShell(t)
+	x.setListed([]person{{ID: testSomebody, Name: "Far Resident"}})
+	// Nothing is asked of the region, so one that cannot answer is no
+	// obstacle.
+	x.grid.objectsErr = errors.New("nothing is holding this session")
+
+	for _, line := range []string{"who am i", "who am I", "who AM I"} {
+		if got, want := x.do(t, line), "Quark Idlemind\n"; got != want {
+			t.Errorf("%q printed %q, want %q", line, got, want)
+		}
+	}
+	id, _, err := x.who(context.Background(), io.Discard, "1")
+	if err != nil || id != testSomebody {
+		t.Errorf("who(1) = %v %v, want the listing from before", id, err)
+	}
+}
+
+// TestWhoRefusesOtherWords rather than listing the region as if they had
+// not been typed.
+func TestWhoRefusesOtherWords(t *testing.T) {
+	x := newTestShell(t)
+	for _, line := range []string{"who am", "who i", "who am i now", "who Example Resident"} {
+		if got := x.do(t, line); !strings.Contains(got, "usage: who [am i]") {
+			t.Errorf("%q should be refused with the usage, got %q", line, got)
+		}
+	}
+}
+
 // TestLookIsWhatTheSimulatorSaidAboutItself.
 func TestLookIsWhatTheSimulatorSaidAboutItself(t *testing.T) {
 	x := newTestShell(t)
